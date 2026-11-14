@@ -23,7 +23,7 @@ class LstmModel(nn.Module):
         self.lstm = nn.LSTM(
             input_size=hidden_size,             # đầu vào mỗi bước: vector 256 chiều (từ embedding)
             hidden_size=hidden_size,
-            batch_first=True,                   # (bs, len)
+            batch_first=True,                   
             num_layers=n_layer,
             dropout=dropout if n_layer > 1 else 0.0
         )

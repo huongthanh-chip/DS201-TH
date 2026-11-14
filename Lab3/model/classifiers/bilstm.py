@@ -65,10 +65,10 @@ class LstmModel(nn.Module):
         packed_output, _ = self.lstm(packed)
 
         outputs, _ = pad_packed_sequence(
-            packed_output, # -> (bs, max_len, 2 * hidden_size (512))
+            packed_output, 
             batch_first=True,
             total_length=max_len
-        )
+        ) # -> (bs, max_len, 2 * hidden_size (512))
 
         outputs = self.dropout(outputs)
 
