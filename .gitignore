@@ -1,0 +1,10 @@
+dataset/
+datasets/
+checkpoints/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+!.env.example

@@ -1,5 +1,5 @@
 import os 
-os.makedirs("./checkpoints/assignment-1", exist_ok=True)
+os.makedirs("./Lab2/checkpoints/assignment-1", exist_ok=True)
 
 import torch
 import numpy as np

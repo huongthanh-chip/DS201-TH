@@ -1,5 +1,4 @@
 dataset/
-/checkpoints/assignment-1/
 .ipynb_checkpoints/
 __pycache__/
 .venv/

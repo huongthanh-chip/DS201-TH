@@ -1,4 +1,5 @@
-from pathlib import Path
+import os 
+os.makedirs("./Lab2/checkpoints/assignment-2", exist_ok=True)
 
 import numpy as np
 import torch
@@ -11,8 +12,6 @@ from tqdm import tqdm
 from data_utils.vinafood21_dataset import VinaFood21
 from models.googlenet import GoogLeNet
 
-CHECKPOINT = Path("./checkpoints/assignment-2/best_model.pth")
-NUM_CLASSES = 21
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
 
@@ -34,7 +33,7 @@ def evaluate(dataloader: DataLoader, model: nn.Module) -> dict:
 
 
     metric_options = {
-        "labels": list(range(NUM_CLASSES)),
+        "labels": list(range(21)),
         "average": "macro",
         "zero_division": 0,
     }
@@ -48,8 +47,6 @@ def evaluate(dataloader: DataLoader, model: nn.Module) -> dict:
 
 if __name__ == "__main__":
     torch.manual_seed(42)
-    EPOCHS = 10
-    BATCH_SIZE = 16
 
     train_dataset = VinaFood21("D:/Documents/DS201 - TH/Lab2/dataset/VinaFood21/train")
     test_dataset = VinaFood21(
@@ -79,10 +76,9 @@ if __name__ == "__main__":
         shuffle=False,
     )
 
-    model = GoogLeNet(in_channels=3, num_classes=NUM_CLASSES).to(device)
+    model = GoogLeNet(in_channels=3, num_classes=21).to(device)
     loss_fn = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=1e-3)
-    CHECKPOINT.parent.mkdir(parents=True, exist_ok=True)
 
     print(f"Device: {device}")
     print(
@@ -90,8 +86,10 @@ if __name__ == "__main__":
         f"Test: {len(test_dataset)}"
     )
     print(f"Classes: {train_dataset.class_to_idx}")
+    best_epoch = 0
     best_score = -1.0
     best_score_name = "f1"
+    EPOCHS = 10
 
     for epoch in range(EPOCHS):
         losses = []
@@ -121,11 +119,13 @@ if __name__ == "__main__":
         current_score = scores[best_score_name]
         if current_score > best_score:
             best_score = current_score
-            torch.save(model.state_dict(), CHECKPOINT)
-            print(f"Saved checkpoint | F1-macro: {best_score:.4f}")
+            best_epoch = epoch + 1
+            torch.save(model.state_dict(), "./Lab2/checkpoints/assignment-2/best_model.pth")
+            print(f"Saved checkpoint: epoch {best_epoch}, F1-macro={best_score:.4f}")
 
     model.load_state_dict(
-        torch.load(CHECKPOINT, map_location=device, weights_only=True)
+        torch.load("./Lab2/checkpoints/assignment-2/best_model.pth", map_location=device, weights_only=True)
     )
+    print(f"Best epoch: {best_epoch}, validation F1={best_score:.4f}")
     print("Test:", evaluate(test_dataloader, model))
-    print(f"Best checkpoint: {CHECKPOINT}")
+    print(f"Best checkpoint: {"./Lab2/checkpoints/assignment-2/best_model.pth"}")

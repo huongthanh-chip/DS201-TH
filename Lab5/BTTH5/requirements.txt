@@ -1,0 +1,7 @@
+torch
+tqdm
+scikit-learn
+seqeval
+rouge-score
+nltk
+pymeteor @ git+https://github.com/zembrodt/pymeteor.git
