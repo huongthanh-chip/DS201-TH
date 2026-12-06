@@ -1,7 +1,7 @@
-import torch
+import json
+
 from torch.utils.data import Dataset
 from torch.nn.utils.rnn import pad_sequence
-import json
 
 from Lab4.data_utils.vocab import Vocab
 
@@ -14,31 +14,32 @@ def collate_fn(items: list[dict]) -> dict:
 
     return {
         "vietnamese": vi_sents,
-        "english": en_sents
+        "english": en_sents,
+        "reference": [item["reference"] for item in items]
     }
 
 class PhoMTDataset(Dataset):
     def __init__(self, path: str, vocab: Vocab):
         super().__init__()
 
-        data = json.load(open(path, encoding='utf-8'))
-        self.data = data
+        with open(path, encoding="utf-8") as file:
+            self.data = json.load(file)
         self.vocab = vocab
 
     def __len__(self) -> int:
         return len(self.data)
 
     def __getitem__(self, index: int):
-      
         item = self.data[index]
-        
+
         vi_sentence = item["vietnamese"]
         en_sentence = item["english"]
 
         encoded_vi = self.vocab.encode_sentence(vi_sentence, "vietnamese")
         encoded_en = self.vocab.encode_sentence(en_sentence, "english")
-      
+
         return {
             "vietnamese": encoded_vi,
-            "english": encoded_en
+            "english": encoded_en,
+            "reference": vi_sentence
         }

@@ -8,8 +8,8 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 from sklearn.metrics import precision_score, recall_score, f1_score
 
-from data_utils.viocd import UIT_ViOCD, Vocab, collate_fn
-from modules.classification import TransformerModel
+from Lab5.data_utils.viocd import UIT_ViOCD, Vocab, collate_fn
+from Lab5.modules.classification import TransformerModel
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 scorers = {

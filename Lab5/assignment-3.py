@@ -15,8 +15,8 @@ pip install rouge-score nltk
 pip install git+https://github.com/zembrodt/pymeteor.git
 """
 
-from data_utils.phomt import PhoMTDataset, Vocab, collate_fn
-from modules.machine_translation import TransformerModel
+from Lab5.data_utils.phomt import PhoMTDataset, Vocab, collate_fn
+from Lab5.modules.machine_translation import TransformerModel
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 

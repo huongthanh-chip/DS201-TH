@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-from modules.transformer import TransformerEncoder, PositionalEncoding, generate_padding_mask
+from Lab5.modules.transformer import TransformerEncoder, PositionalEncoding, generate_padding_mask
 
 
 class TransformerModel(nn.Module):
