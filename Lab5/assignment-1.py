@@ -7,6 +7,11 @@ from torch.optim.lr_scheduler import LambdaLR
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 from sklearn.metrics import precision_score, recall_score, f1_score
+import sys
+
+if not __package__:
+    lab_dir = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.dirname(lab_dir))
 
 from Lab5.data_utils.viocd import UIT_ViOCD, Vocab, collate_fn
 from Lab5.modules.classification import TransformerModel
@@ -160,9 +165,9 @@ if __name__ == "__main__":
         d_ff=2048,
         dropout=0.1,
         learning_rate=1.0,  
-        path="data/UIT-ViOCD",
-        train_path="data/UIT-ViOCD/train.json",
-        dev_path="data/UIT-ViOCD/dev.json",
-        test_path="data/UIT-ViOCD/test.json",
-        checkpoint_path="checkpoints/viocd"
+        path="./Lab5/dataset/UIT-ViOCD",
+        train_path="./Lab5/dataset/UIT-ViOCD/train.json",
+        dev_path="./Lab5/dataset/UIT-ViOCD/dev.json",
+        test_path="./Lab5/dataset/UIT-ViOCD/test.json",
+        checkpoint_path="./Lab5/checkpoints/viocd"
     )

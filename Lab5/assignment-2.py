@@ -7,6 +7,11 @@ from torch.optim.lr_scheduler import LambdaLR
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 from seqeval.metrics import precision_score, recall_score, f1_score
+import sys
+
+if not __package__:
+    lab_dir = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.dirname(lab_dir))
 
 from Lab5.data_utils.phoner import PhoNER, Vocab, collate_fn
 from Lab5.modules.sequential_labeling import TransformerModel
@@ -162,9 +167,9 @@ if __name__ == "__main__":
         d_ff=2048,
         dropout=0.1,
         learning_rate=1.0,
-        path="data/PhoNER",
-        train_path="data/PhoNER/train_syllable.json",
-        dev_path="data/PhoNER/dev_syllable.json",
-        test_path="data/PhoNER/test_syllable.json",
-        checkpoint_path="checkpoints/phoner"
+        path="./Lab5/dataset/PhoNER",
+        train_path="./Lab5/dataset/PhoNER/train_syllable.json",
+        dev_path="./Lab5/dataset/PhoNER/dev_syllable.json",
+        test_path="./Lab5/dataset/PhoNER/test_syllable.json",
+        checkpoint_path="./Lab5/checkpoints/phoner"
     )

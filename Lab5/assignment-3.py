@@ -1,5 +1,6 @@
 """Bài 3: Transformer 3 lớp Encoder + 3 lớp Decoder - dịch máy Anh -> Việt trên PhoMT."""
 import os
+import sys
 from shutil import copyfile
 
 import torch
@@ -10,10 +11,10 @@ from tqdm import tqdm
 from rouge_score.rouge_scorer import RougeScorer
 from nltk.translate.bleu_score import corpus_bleu, SmoothingFunction
 import pymeteor.pymeteor as pymeteor
-"""
-pip install rouge-score nltk
-pip install git+https://github.com/zembrodt/pymeteor.git
-"""
+
+if not __package__:
+    lab_dir = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.dirname(lab_dir))
 
 from Lab5.data_utils.phomt import PhoMTDataset, Vocab, collate_fn
 from Lab5.modules.machine_translation import TransformerModel
@@ -50,22 +51,31 @@ def train(epoch: int, model: nn.Module, dataloader: DataLoader, optim: torch.opt
             pbar.update()
 
 
-def compute_scores(refs: list, hypos: list) -> dict:
-    rouge_l = [rouge.score(r, h)["rougeL"].fmeasure for r, h in zip(refs, hypos)]
-    meteor = [pymeteor.meteor(r, h) if h else 0.0 for r, h in zip(refs, hypos)]
+def compute_scores(refs: list, hypos: list, bleu_only: bool = False) -> dict:
     # BLEU tính trên toàn bộ corpus (chuẩn), không lấy trung bình từng câu
-    bleu = corpus_bleu(
+    bleu = float(corpus_bleu(
         [[r.split()] for r in refs], [h.split() for h in hypos],
         smoothing_function=SmoothingFunction().method1
-    )
+    ))
+    if bleu_only:
+        return {"bleu": bleu}
+
+    rouge_l = [rouge.score(r, h)["rougeL"].fmeasure for r, h in zip(refs, hypos)]
+    meteor = []
+    for ref, hypo in tqdm(zip(refs, hypos), total=len(refs), desc="METEOR", unit="it"):
+        meteor.append(pymeteor.meteor(ref, hypo) if hypo else 0.0)
+
     return {
         "rouge-L": sum(rouge_l) / len(rouge_l),
         "meteor": sum(meteor) / len(meteor),
-        "bleu": float(bleu),
+        "bleu": bleu,
     }
 
 
-def evaluate_metrics(epoch: int, model: nn.Module, dataloader: DataLoader, n_examples: int = 3) -> dict:
+def evaluate_metrics(
+    epoch: int, model: nn.Module, dataloader: DataLoader, n_examples: int = 3,
+    bleu_only: bool = False
+) -> dict:
     model.eval()
     all_refs, all_hypos = [], []
     with tqdm(desc='Epoch %d - Evaluating' % epoch, unit='it', total=len(dataloader)) as pbar:
@@ -79,10 +89,14 @@ def evaluate_metrics(epoch: int, model: nn.Module, dataloader: DataLoader, n_exa
 
             pbar.update()
 
+    encoding = sys.stdout.encoding or "utf-8"
     for ref, hypo in list(zip(all_refs, all_hypos))[:n_examples]:
-        print(f"  REF : {ref}\n  HYPO: {hypo}")
+        example = f"  REF : {ref}\n  HYPO: {hypo}"
+        print(example.encode(encoding, errors="backslashreplace").decode(encoding))
 
-    return compute_scores(all_refs, all_hypos)
+    metrics = "BLEU" if bleu_only else "BLEU, ROUGE-L, METEOR"
+    print(f"Scoring {len(all_refs)} translations ({metrics})...", flush=True)
+    return compute_scores(all_refs, all_hypos, bleu_only=bleu_only)
 
 
 def save_checkpoint(dict_to_save: dict, checkpoint_path: str):
@@ -141,7 +155,7 @@ def main(
 
     while epoch < max_epochs:
         train(epoch, model, train_dataloader, optim, scheduler)
-        scores = evaluate_metrics(epoch, model, dev_dataloader)
+        scores = evaluate_metrics(epoch, model, dev_dataloader, bleu_only=True)
         print(f"Dev scores: {scores}")
         score = scores[score_name]
 
@@ -187,9 +201,9 @@ if __name__ == "__main__":
         d_ff=2048,
         dropout=0.1,
         learning_rate=1.0,
-        data_path="data/PhoMT",
-        train_path="data/PhoMT/small-train.json",
-        dev_path="data/PhoMT/small-dev.json",
-        test_path="data/PhoMT/small-test.json",
-        checkpoint_path="checkpoints/phomt"
+        data_path="./Lab5/dataset/PhoMT",
+        train_path="./Lab5/dataset/PhoMT/small-train.json",
+        dev_path="./Lab5/dataset/PhoMT/small-dev.json",
+        test_path="./Lab5/dataset/PhoMT/small-test.json",
+        checkpoint_path="./Lab5/checkpoints/phomt"
     )
